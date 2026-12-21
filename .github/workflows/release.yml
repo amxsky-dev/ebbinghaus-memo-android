@@ -14,6 +14,10 @@ jobs:
     name: Build and publish APK
     runs-on: ubuntu-24.04
 
+    # Secrets 只能在此处读取；步骤 if 通过 env 判断，不在 if 中直接引用 secrets
+    env:
+      RELEASE_SIGNING_READY: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.RELEASE_STORE_PASSWORD != '' && secrets.RELEASE_KEY_ALIAS != '' && secrets.RELEASE_KEY_PASSWORD != '' }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -34,10 +38,32 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Decode release keystore
+        if: env.RELEASE_SIGNING_READY == 'true'
+        run: echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+
+      - name: Build signed release APK
+        if: env.RELEASE_SIGNING_READY == 'true'
+        run: ./gradlew :app:assembleRelease --stacktrace
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+
+      - name: Publish signed release APK
+        if: env.RELEASE_SIGNING_READY == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/release/app-release.apk
+          generate_release_notes: true
+
       - name: Build debug APK
+        if: env.RELEASE_SIGNING_READY != 'true'
         run: ./gradlew :app:assembleDebug --stacktrace
 
-      - name: Publish to GitHub Release
+      - name: Publish debug APK
+        if: env.RELEASE_SIGNING_READY != 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: app/build/outputs/apk/debug/app-debug.apk

@@ -20,6 +20,7 @@ release/
 
 # Gradle files
 .gradle/
+.kotlin/
 build/
 */build/
 

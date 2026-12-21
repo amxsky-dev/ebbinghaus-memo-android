@@ -62,6 +62,7 @@ ebbinghaus-memo-android/
 - **JDK 17**（推荐 Eclipse Temurin）
 - **Android SDK**（compileSdk 35，build-tools 35.0.0）
 - 网络可访问 `google()` 与 `mavenCentral()` 仓库
+- 无需向仓库提交 `local.properties`：设置 `ANDROID_HOME`（或 `ANDROID_SDK_ROOT`）即可
 
 ---
 
@@ -83,6 +84,13 @@ cd ebbinghaus-memo-android
 ```
 
 首次构建会自动通过 Gradle Wrapper 下载 Gradle 8.10.2，无需手动安装。
+Windows 用户也可参考 `setup_sdk.ps1` 生成本地 SDK 配置。
+
+构建 Release APK（未配置签名环境变量时回退 debug 签名，仍可安装验证）：
+
+```bash
+./gradlew :app:assembleRelease
+```
 
 ---
 
@@ -100,8 +108,10 @@ cd ebbinghaus-memo-android
 `./gradlew :app:assembleDebug :app:testDebugUnitTest :core:test`，
 完成 Debug 构建与单元测试校验。详见 [`.github/workflows/android-ci.yml`](.github/workflows/android-ci.yml)。
 
+推送 `v*` 标签时，[`.github/workflows/release.yml`](.github/workflows/release.yml) 会发布 APK。若在仓库 Secrets 中配置 `RELEASE_KEYSTORE_BASE64`（keystore 文件的 base64）、`RELEASE_STORE_PASSWORD`、`RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD`，将发布正式签名的 `app-release.apk`；未配置时仍发布 `app-debug.apk`。
+
 ---
 
 ## 许可证
 
-本项目仅供学习与个人使用。
+本项目采用 [MIT 许可证](LICENSE)：允许自由使用、修改与再发布，包括商业用途，但需保留原版权与许可声明。

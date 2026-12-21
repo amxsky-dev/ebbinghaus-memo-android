@@ -6,6 +6,19 @@ plugins {
     id("androidx.baselineprofile")
 }
 
+// Release 签名通过环境变量注入；四项齐全时使用正式签名，否则回退 debug 签名，
+// 保证克隆仓库后无需密钥也能直接执行 :app:assembleRelease。
+val releaseKeystorePath = System.getenv("RELEASE_KEYSTORE_PATH").orEmpty()
+val releaseStorePassword = System.getenv("RELEASE_STORE_PASSWORD").orEmpty()
+val releaseKeyAlias = System.getenv("RELEASE_KEY_ALIAS").orEmpty()
+val releaseKeyPassword = System.getenv("RELEASE_KEY_PASSWORD").orEmpty()
+val hasReleaseSigning = listOf(
+    releaseKeystorePath,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+).all { it.isNotBlank() }
+
 android {
     namespace = "com.ebbinghaus.memo"
     compileSdk = 35
@@ -23,6 +36,17 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             // 开启 R8 代码混淆 + 资源裁剪，剥离未使用的图标（material-icons-extended）等资源
@@ -32,8 +56,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // 临时复用 debug 签名，便于将 release 包安装到模拟器做真机验证
-            signingConfig = signingConfigs.getByName("debug")
+            // 四项签名环境变量齐全时使用正式签名；否则回退 debug 签名，便于本地安装验证
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
         debug {
             // 统一包名：不再追加 .debug 后缀，debug 与 release 同为 com.ebbinghaus.memo
