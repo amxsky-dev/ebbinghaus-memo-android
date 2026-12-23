@@ -1,0 +1,52 @@
+name: 🐛 Bug 反馈
+description: 报告复习调度、界面显示、数据读写或构建中的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 感谢反馈！请尽量填写完整信息，便于复现与定位问题。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      options:
+        - 复习调度算法 (core)
+        - Compose 界面与交互 (app/ui)
+        - Room 数据库 / 导入导出
+        - 提醒与看板
+        - 构建 / CI / Baseline Profile
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 简述实际结果与期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: Android 版本、设备型号、应用版本或 commit
+      placeholder: "Android 14 / Pixel 7 / v1.x"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 可粘贴崩溃堆栈或附上截图，请隐去个人笔记与备份数据
+      render: shell

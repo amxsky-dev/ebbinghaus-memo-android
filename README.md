@@ -1,5 +1,15 @@
 # Ebbinghaus Memo (艾宾浩斯复习备忘录)
 
+[![Android CI](https://github.com/sky666svip-beep/ebbinghaus-memo-android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/sky666svip-beep/ebbinghaus-memo-android/actions/workflows/android-ci.yml)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
+<p align="center">
+  <img src="docs/ebbinghaus-flow.jpg" alt="艾宾浩斯遗忘曲线与间隔复习调度示意图" width="100%" />
+</p>
+
 基于**艾宾浩斯遗忘曲线**的 Android 间隔复习应用：以「知识点」为单位记录内容、标签与个人笔记，并按 1~6 档标准间隔（1/2/4/7/15/30 天）及长周期（60 天）自动安排复习，帮助用户高效对抗遗忘。
 
 纯 Kotlin + Jetpack Compose 实现，零重型第三方依赖，轻量且易维护。
@@ -115,3 +125,9 @@ Windows 用户也可参考 `setup_sdk.ps1` 生成本地 SDK 配置。
 ## 许可证
 
 本项目采用 [MIT 许可证](LICENSE)：允许自由使用、修改与再发布，包括商业用途，但需保留原版权与许可声明。
+
+---
+
+## 🤝 参与贡献
+
+欢迎通过 [Bug 反馈](./.github/ISSUE_TEMPLATE/bug_report.yml)、[功能建议](./.github/ISSUE_TEMPLATE/feature_request.yml) 或 Pull Request 参与项目；提交 PR 前请按 [PR 模板](./.github/PULL_REQUEST_TEMPLATE.md) 完成自检，Android CI 会自动执行构建与单元测试。
